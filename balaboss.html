@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BalaBoss</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--primary:#F5C842;--primary-dark:#D4A800;--primary-light:#FEF3B0;--primary-bg:#FAE97A;--input-bg:#FFF5C2;--text-dark:#1E1E1E;--text-mid:#555;--text-light:#AAA;--white:#FFF;--error:#E53935;--success:#43A047;--disabled:#EFE09A;--r-btn:18px;--r-input:16px;--r-card:24px}
+body{font-family:'Nunito',sans-serif;background:#ECECEC;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px 0 40px}
+.phone{width:390px;min-height:844px;background:var(--primary-bg);border-radius:44px;box-shadow:0 24px 80px rgba(0,0,0,.22),0 0 0 2px rgba(255,255,255,.6) inset;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{width:120px;height:34px;background:#1E1E1E;border-radius:0 0 22px 22px;margin:0 auto;flex-shrink:0}
+.screen{display:none;flex-direction:column;flex:1;padding:0 28px 36px;animation:fs .28s ease}
+.screen.active{display:flex}
+@keyframes fs{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.back-row{display:flex;align-items:center;padding-top:16px;margin-bottom:20px;flex-shrink:0}
+.back-arrow{width:42px;height:42px;background:rgba(255,255,255,.55);border-radius:14px;border:none;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .18s}
+.back-arrow:active{background:rgba(255,255,255,.88)}
+.btn-primary{width:100%;background:var(--primary);border:none;border-radius:var(--r-btn);padding:18px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:var(--text-dark);letter-spacing:1.2px;cursor:pointer;box-shadow:0 6px 20px rgba(213,168,0,.3);transition:transform .14s;flex-shrink:0}
+.btn-primary:active{transform:translateY(3px)}
+.btn-primary:disabled{background:var(--disabled);box-shadow:none;cursor:not-allowed;color:rgba(30,30,30,.38)}
+.screen-title{font-size:28px;font-weight:900;color:var(--text-dark);text-align:center;line-height:1.25;margin-bottom:10px}
+.screen-sub{font-size:14px;font-weight:600;color:var(--text-mid);text-align:center;margin-bottom:32px;line-height:1.5}
+.progress-row{display:flex;gap:7px;margin-bottom:28px;flex-shrink:0}
+.prog-dot{height:5px;flex:1;border-radius:10px;background:rgba(255,255,255,.35);transition:all .4s}
+.prog-dot.done{background:var(--success)}.prog-dot.active{background:var(--primary-dark)}
+#s-splash{align-items:center;padding-top:28px}
+.splash-top{width:100%;display:flex;flex-direction:column;align-items:center}
+.splash-label{font-size:15px;font-weight:700;color:var(--text-mid);margin-bottom:2px}
+.splash-title{font-family:'Fredoka One',cursive;font-size:68px;color:var(--text-dark);line-height:1;margin-bottom:30px}
+.toggle-wrap{width:100%;background:rgba(255,255,255,.42);border-radius:30px;padding:5px;display:flex;margin-bottom:10px}
+.toggle-btn{flex:1;padding:14px 0;border-radius:25px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--text-light);cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.toggle-btn.active{background:var(--primary);color:var(--text-dark);box-shadow:0 4px 14px rgba(213,168,0,.28)}
+.role-desc{font-size:13px;font-weight:600;color:var(--text-mid);opacity:.8}
+.illustration{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.illus-emoji{font-size:130px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.1));transition:all .3s;user-select:none}
+#s-verify{padding-top:0;justify-content:flex-start}
+.verify-inner{display:flex;flex-direction:column;flex:1;justify-content:center;padding-bottom:20px}
+.verify-card{background:var(--primary-light);border-radius:var(--r-card);padding:30px 24px 26px;box-shadow:0 8px 32px rgba(0,0,0,.1)}
+.verify-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.7);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:800;color:var(--text-mid);margin-bottom:18px;align-self:center}
+.verify-qbox{background:var(--primary);border-radius:16px;padding:16px;text-align:center;font-size:26px;font-weight:900;color:var(--text-dark);margin-bottom:18px;letter-spacing:1px}
+.opt-btn{width:100%;background:rgba(255,255,255,.65);border:2.5px solid transparent;border-radius:14px;padding:15px;font-family:'Nunito',sans-serif;font-size:20px;font-weight:800;color:var(--text-dark);cursor:pointer;margin-bottom:10px;transition:all .15s;text-align:center;display:block}
+.opt-btn:hover{background:rgba(255,255,255,.9)}.opt-btn.selected{background:var(--primary);border-color:var(--primary-dark)}
+.opt-btn.wrong{background:#FFEBEE;border-color:var(--error);animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.verify-err{font-size:13px;font-weight:700;color:var(--error);text-align:center;margin:10px 0 2px;min-height:18px;display:none}
+.verify-err.show{display:block}
+#s-auth{padding-top:0}
+.input-group{margin-bottom:14px;width:100%}
+.input-field{width:100%;background:var(--input-bg);border:2.5px solid transparent;border-radius:var(--r-input);padding:18px 20px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:600;color:var(--text-dark);outline:none;transition:border-color .2s}
+.input-field::placeholder{color:var(--text-light);font-weight:500}.input-field:focus{border-color:var(--primary-dark)}.input-field.error{border-color:var(--error)}
+.pass-wrap{position:relative;width:100%}.pass-wrap .input-field{padding-right:54px}
+.eye-btn{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:20px;padding:4px}
+.err-txt{color:var(--error);font-size:13px;font-weight:700;margin-top:5px;margin-left:4px;display:none}.err-txt.show{display:block}
+.or-row{display:flex;align-items:center;gap:12px;margin:18px 0 14px;width:100%}
+.or-line{flex:1;height:1.5px;background:rgba(0,0,0,.1)}.or-text{font-size:13px;color:var(--text-light);font-weight:600}
+.google-btn{width:100%;background:var(--white);border:2px solid rgba(0,0,0,.08);border-radius:14px;padding:15px 20px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:var(--text-dark);box-shadow:0 3px 12px rgba(0,0,0,.07);transition:transform .15s;margin-bottom:12px}
+.google-btn:active{transform:scale(.97)}
+.apple-btn{width:100%;background:#1E1E1E;border:none;border-radius:14px;padding:15px 20px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:var(--white);box-shadow:0 3px 12px rgba(0,0,0,.14);transition:transform .15s;margin-bottom:24px}
+.apple-btn:active{transform:scale(.97)}
+.forgot-btn{background:none;border:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:var(--text-dark);text-decoration:underline;cursor:pointer;margin-top:auto;align-self:center}
+#s-gender{padding-top:0;align-items:stretch}
+.gender-cards{display:flex;gap:14px;margin-bottom:32px;flex:1;align-items:center}
+.gender-card{flex:1;background:rgba(255,255,255,.55);border:3px solid transparent;border-radius:24px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;cursor:pointer;transition:all .2s}
+.gender-card:active{transform:scale(.97)}.gender-card.selected{background:var(--white);border-color:var(--primary-dark);box-shadow:0 8px 28px rgba(213,168,0,.22)}
+.gender-emoji{font-size:72px;line-height:1}.gender-label{font-size:18px;font-weight:900;color:var(--text-dark)}
+#s-name{padding-top:0;align-items:stretch}
+.name-big-input{width:100%;background:rgba(255,255,255,.7);border:3px solid transparent;border-radius:20px;padding:22px 24px;font-family:'Fredoka One',cursive;font-size:28px;color:var(--text-dark);outline:none;text-align:center;transition:border-color .2s;margin-bottom:8px}
+.name-big-input::placeholder{color:var(--text-light);font-family:'Nunito',sans-serif;font-size:18px;font-weight:600}
+.name-big-input:focus{border-color:var(--primary-dark);background:var(--white)}.name-big-input.error{border-color:var(--error)}
+.name-err{color:var(--error);font-size:13px;font-weight:700;text-align:center;margin-bottom:24px;min-height:18px;display:none}.name-err.show{display:block}
+.name-spacer{flex:1}
+#s-age{padding-top:0;align-items:center}
+.age-picker{display:flex;align-items:center;gap:20px;margin:auto 0;padding:20px 0}
+.age-btn{width:64px;height:64px;border-radius:50%;border:none;background:var(--white);font-size:28px;font-weight:900;color:var(--text-dark);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.1);transition:transform .15s;display:flex;align-items:center;justify-content:center}
+.age-btn:active{transform:scale(.9)}
+.age-display{width:90px;height:90px;background:var(--primary);border-radius:24px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:48px;color:var(--text-dark);box-shadow:0 6px 20px rgba(213,168,0,.35)}
+.age-unit{font-size:15px;font-weight:700;color:var(--text-mid);text-align:center;margin-top:12px}.age-spacer{flex:1}
+#s-role{padding-top:0;align-items:stretch}
+.role-select-wrap{position:relative;width:100%;margin-bottom:32px}
+.role-select{width:100%;background:rgba(255,255,255,.7);border:3px solid transparent;border-radius:18px;padding:20px 48px 20px 22px;font-family:'Nunito',sans-serif;font-size:18px;font-weight:700;color:var(--text-dark);outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;transition:border-color .2s}
+.role-select:focus{border-color:var(--primary-dark);background:var(--white)}
+.role-select-arrow{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none;color:var(--text-mid)}.role-spacer{flex:1}
+#s-tasks{padding-top:0}
+.tasks-list{flex:1;overflow-y:auto;margin-bottom:16px}.tasks-list::-webkit-scrollbar{display:none}
+.task-row{background:rgba(255,255,255,.6);border-radius:18px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s;border:2.5px solid transparent}
+.task-row:active{transform:scale(.98)}.task-row.selected{background:var(--white);border-color:var(--primary-dark)}
+.task-row-left{flex:1}.task-row-name{font-size:16px;font-weight:800;color:var(--text-dark);margin-bottom:2px}
+.task-reward-row{display:flex;align-items:center;gap:6px;margin-top:8px;display:none}
+.task-row.selected .task-reward-row{display:flex}
+.reward-coin{width:28px;height:28px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;flex-shrink:0;color:var(--text-dark)}
+.reward-coin.active{background:var(--primary-dark);transform:scale(1.1)}
+.task-emoji{font-size:36px;flex-shrink:0}
+.task-check{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.task-row.selected .task-check{background:var(--primary);border-color:var(--primary-dark)}
+#s-gift{padding-top:0}
+.gift-input{width:100%;background:rgba(255,255,255,.7);border:2.5px solid transparent;border-radius:var(--r-input);padding:18px 20px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:600;color:var(--text-dark);outline:none;transition:border-color .2s;margin-bottom:14px}
+.gift-input::placeholder{color:var(--text-light);font-weight:500}.gift-input:focus{border-color:var(--primary-dark);background:var(--white)}
+.gift-days{background:rgba(255,255,255,.5);border-radius:14px;padding:12px 16px;font-size:14px;font-weight:700;color:var(--text-mid);text-align:center;margin-bottom:20px;min-height:42px}
+.gift-photo-btn{width:100%;background:rgba(255,255,255,.55);border:2.5px dashed rgba(0,0,0,.15);border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:all .2s;margin-bottom:24px;min-height:110px}
+.gift-photo-btn:active{transform:scale(.98)}.gift-photo-btn.has-photo{border-style:solid;border-color:var(--primary-dark);background:var(--white)}
+.gift-photo-emoji{font-size:48px}.gift-photo-label{font-size:14px;font-weight:700;color:var(--text-mid)}
+#s-done{align-items:center;justify-content:center;padding-top:0}
+.done-check{width:90px;height:90px;background:var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;color:white;margin-bottom:24px;box-shadow:0 8px 24px rgba(67,160,71,.3);animation:popIn .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.done-title{font-size:22px;font-weight:900;color:var(--text-dark);text-align:center;margin-bottom:6px}
+.done-sub{font-size:13px;font-weight:600;color:var(--text-mid);text-align:center;margin-bottom:28px;line-height:1.5;padding:0 10px}
+.code-box{background:var(--white);border-radius:18px;padding:18px 24px;text-align:center;width:100%;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.code-label{font-size:11px;font-weight:800;color:var(--text-mid);letter-spacing:1px;margin-bottom:8px}
+.code-value{font-family:'Fredoka One',cursive;font-size:24px;color:var(--text-dark);letter-spacing:3px;display:flex;align-items:center;justify-content:center;gap:10px}
+.code-copy{font-size:20px;cursor:pointer;transition:transform .15s}.code-copy:active{transform:scale(.85)}
+.code-hint{font-size:12px;font-weight:600;color:var(--text-mid);text-align:center;margin-bottom:20px;line-height:1.5;padding:0 10px}
+.share-btn{width:100%;background:rgba(255,255,255,.6);border:2.5px solid rgba(0,0,0,.1);border-radius:var(--r-btn);padding:16px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--text-dark);cursor:pointer;margin-bottom:12px;transition:transform .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.share-btn:active{transform:scale(.97)}
+.toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%) translateY(80px);background:#1E1E1E;color:white;padding:13px 24px;border-radius:20px;font-size:14px;font-weight:700;z-index:999;transition:transform .3s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+#s-parent-dash{padding:0;background:var(--primary-bg)}
+.pdash-head{background:linear-gradient(160deg,#7C6CF8,#A78BFA);padding:20px 28px 28px;flex-shrink:0}
+.pdash-head-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.pdash-tabs{display:flex;gap:8px}
+.pdash-tab{background:rgba(255,255,255,.25);border:none;border-radius:20px;padding:8px 18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:rgba(255,255,255,.85);cursor:pointer;transition:all .2s}
+.pdash-tab.active{background:white;color:#7C6CF8}
+.pdash-notif{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;cursor:pointer}
+.pdash-notif-badge{position:absolute;top:-3px;right:-3px;width:16px;height:16px;background:#FF5252;border-radius:50%;font-size:10px;font-weight:900;color:white;display:flex;align-items:center;justify-content:center}
+.pdash-title{font-family:'Fredoka One',cursive;font-size:26px;color:white;margin-bottom:4px}
+.pdash-sub{font-size:13px;color:rgba(255,255,255,.75);font-weight:600}
+.pdash-menu{flex:1;overflow-y:auto;padding:16px 20px 20px}.pdash-menu::-webkit-scrollbar{display:none}
+.pmenu-item{background:white;border-radius:20px;padding:18px 20px;margin-bottom:12px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:transform .15s;box-shadow:0 3px 14px rgba(0,0,0,.07)}
+.pmenu-item:active{transform:scale(.97)}
+.pmenu-icon{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.pmenu-info{flex:1}.pmenu-name{font-size:16px;font-weight:900;color:var(--text-dark);letter-spacing:.3px}
+.pmenu-desc{font-size:12px;font-weight:600;color:var(--text-light);margin-top:2px}
+.pmenu-arrow{font-size:20px;color:var(--text-light)}
+.pmenu-badge{background:#FF5252;color:white;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:800}
+.child-coins-row{background:var(--primary);border-radius:20px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:0}
+.child-coins-avatar{width:46px;height:46px;background:rgba(255,255,255,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px}
+.child-coins-info{flex:1}.child-coins-name{font-size:15px;font-weight:900;color:var(--text-dark)}
+.child-coins-val{font-size:13px;font-weight:700;color:rgba(30,30,30,.6);display:flex;align-items:center;gap:4px}
+#s-review{padding:0;background:#EEF0FF}
+.review-head{background:linear-gradient(135deg,#7C6CF8,#A78BFA);padding:20px 28px 20px;flex-shrink:0}
+.review-head-title{font-family:'Fredoka One',cursive;font-size:22px;color:white}
+.review-scroll{flex:1;overflow-y:auto;padding:16px 20px 20px}.review-scroll::-webkit-scrollbar{display:none}
+.review-card{background:white;border-radius:20px;padding:18px 20px;margin-bottom:14px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
+.review-task-name{font-size:17px;font-weight:900;color:var(--text-dark);margin-bottom:3px}
+.review-task-sub{font-size:13px;font-weight:600;color:var(--text-light);margin-bottom:12px}
+.review-photo{background:#F5F5F5;border-radius:14px;height:140px;display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:14px;overflow:hidden}
+.review-btns{display:flex;gap:10px}
+.btn-approve{flex:1;background:linear-gradient(135deg,#66BB6A,#43A047);color:white;border:none;border-radius:14px;padding:14px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(67,160,71,.3);transition:transform .15s}
+.btn-approve:active{transform:scale(.96)}
+.btn-reject{flex:1;background:linear-gradient(135deg,#EF5350,#E53935);color:white;border:none;border-radius:14px;padding:14px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(229,57,53,.3);transition:transform .15s}
+.btn-reject:active{transform:scale(.96)}
+.empty-review{text-align:center;padding:60px 20px}
+.empty-review-emoji{font-size:64px;margin-bottom:16px}.empty-review-title{font-size:18px;font-weight:900;color:var(--text-dark);margin-bottom:8px}
+.empty-review-sub{font-size:14px;font-weight:600;color:var(--text-light)}
+.dialog-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;padding:28px;backdrop-filter:blur(3px);border-radius:44px}
+.dialog-overlay.open{display:flex}
+.dialog-box{background:var(--primary-light);border-radius:var(--r-card);padding:28px 24px;width:100%;animation:popIn .3s cubic-bezier(.175,.885,.32,1.275)}
+.dialog-title{font-size:18px;font-weight:900;color:var(--text-dark);text-align:center;margin-bottom:8px}
+.dialog-sub{font-size:13px;font-weight:600;color:var(--text-mid);text-align:center;margin-bottom:24px;line-height:1.5}
+.dialog-btns{display:flex;gap:12px}
+.dialog-btn-yes{flex:1;background:rgba(255,255,255,.7);border:2.5px solid var(--primary-dark);border-radius:14px;padding:15px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;color:var(--text-dark);cursor:pointer;transition:all .15s}
+.dialog-btn-no{flex:1;background:var(--primary);border:none;border-radius:14px;padding:15px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;color:var(--text-dark);cursor:pointer;box-shadow:0 4px 14px rgba(213,168,0,.3);transition:transform .15s}
+.dialog-btn-no:active{transform:scale(.96)}
+#s-child-dash{padding:0;background:var(--primary-bg);display:none;flex-direction:column}
+#s-child-dash.active{display:flex}
+.child-topbar{background:var(--primary-bg);padding:14px 20px 10px;display:flex;align-items:center;gap:12px;flex-shrink:0;border-bottom:2px solid rgba(0,0,0,.06)}
+.child-tb-avatar{width:44px;height:44px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.child-tb-name{font-size:16px;font-weight:900;color:var(--text-dark);flex:1}
+.xp-wrap{flex:1;margin:0 8px}.xp-bg{background:rgba(0,0,0,.1);border-radius:10px;height:10px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-dark));border-radius:10px;transition:width .5s}
+.xp-star{font-size:16px;margin-top:-2px}
+.coin-chip{background:var(--primary);border-radius:16px;padding:6px 12px;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:900;color:var(--text-dark)}
+.child-bnav{background:white;display:flex;justify-content:space-around;padding:10px 0 18px;border-top:2px solid rgba(0,0,0,.06);flex-shrink:0}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 16px;border-radius:14px;transition:background .2s}
+.bnav-item.active{background:var(--primary-light)}.bnav-emoji{font-size:24px}
+.bnav-label{font-size:11px;font-weight:800;color:var(--text-light)}.bnav-item.active .bnav-label{color:var(--primary-dark)}
+.child-page{display:none;flex-direction:column;flex:1;overflow:hidden}.child-page.active{display:flex}
+.ctask-scroll{flex:1;overflow-y:auto;padding:12px 20px 12px}.ctask-scroll::-webkit-scrollbar{display:none}
+.ctask-item{background:white;border-radius:18px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .15s;box-shadow:0 3px 12px rgba(0,0,0,.06);position:relative;overflow:hidden}
+.ctask-item:active{transform:scale(.97)}
+.ctask-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary);border-radius:5px 0 0 5px}
+.ctask-item.done::before{background:var(--success)}.ctask-item.pending::before{background:#A78BFA}.ctask-item.redo::before{background:#FF7043}
+.ctask-icon{width:52px;height:52px;border-radius:14px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.ctask-info{flex:1}.ctask-name{font-size:15px;font-weight:800;color:var(--text-dark);margin-bottom:3px}
+.ctask-reward{font-size:13px;font-weight:700;color:var(--text-mid);display:flex;align-items:center;gap:4px}
+.ctask-status{font-size:11px;font-weight:800;padding:4px 10px;border-radius:8px;flex-shrink:0}
+.status-todo{background:#E3F2FD;color:#1565C0}.status-done{background:#E8F5E9;color:#2E7D32}
+.status-pending{background:#EDE7F6;color:#6A1B9A}.status-redo{background:#FBE9E7;color:#BF360C}
+.ctask-arrow{font-size:18px;color:var(--text-light);flex-shrink:0}
+#s-ctask-detail{padding:0;background:var(--primary-light)}
+.ctd-head{padding:16px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;background:var(--primary-light)}
+.ctd-title{font-family:'Fredoka One',cursive;font-size:20px;color:var(--text-dark)}
+.ctd-body{flex:1;overflow-y:auto;padding:0 20px 20px}.ctd-body::-webkit-scrollbar{display:none}
+.ctd-emoji-box{background:white;border-radius:20px;height:160px;display:flex;align-items:center;justify-content:center;font-size:80px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.07);border:3px solid var(--primary)}
+.ctd-desc{background:white;border-radius:16px;padding:16px 18px;margin-bottom:14px;font-size:15px;font-weight:600;color:var(--text-mid);text-align:center;line-height:1.5}
+.reward-banner{background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:16px;padding:14px 20px;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+.reward-banner-text{font-size:20px;font-weight:900;color:var(--text-dark)}
+.photo-zone{background:#1E1E1E;border-radius:20px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;margin-bottom:16px;transition:all .2s;overflow:hidden;position:relative}
+.photo-zone.taken{background:var(--primary-light);border:3px solid var(--primary-dark)}
+.photo-zone-icon{font-size:48px;opacity:.4}.photo-zone.taken .photo-zone-icon{opacity:1}
+.photo-zone-label{font-size:14px;font-weight:700;color:rgba(255,255,255,.6)}.photo-zone.taken .photo-zone-label{color:var(--text-mid)}
+.photo-done-badge{position:absolute;top:12px;right:12px;background:var(--success);color:white;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800;display:none}
+.photo-zone.taken .photo-done-badge{display:block}
+.shop-scroll{flex:1;overflow-y:auto;padding:12px 20px 12px}.shop-scroll::-webkit-scrollbar{display:none}
+.shop-tabs-wrap{display:flex;background:rgba(0,0,0,.06);border-radius:14px;padding:4px;margin:0 20px 14px;flex-shrink:0}
+.shop-tab{flex:1;text-align:center;padding:9px;font-size:13px;font-weight:800;border-radius:11px;cursor:pointer;color:var(--text-light);transition:all .2s}
+.shop-tab.active{background:white;color:var(--success);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.shop-item-card{background:white;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
+.shop-item-img{background:var(--primary-light);border-radius:14px;height:140px;display:flex;align-items:center;justify-content:center;font-size:64px;margin-bottom:12px}
+.shop-item-name{font-size:17px;font-weight:900;color:var(--text-dark);margin-bottom:4px}
+.shop-item-desc{font-size:13px;font-weight:600;color:var(--text-light);margin-bottom:14px;line-height:1.4}
+.shop-item-footer{display:flex;align-items:center;justify-content:space-between}
+.shop-price{background:var(--primary);border-radius:10px;padding:7px 14px;font-size:15px;font-weight:900;color:var(--text-dark);display:flex;align-items:center;gap:5px}
+.btn-buy{background:linear-gradient(135deg,#66BB6A,#43A047);color:white;border:none;border-radius:12px;padding:10px 20px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(67,160,71,.3);transition:transform .15s}
+.btn-buy:active{transform:scale(.95)}.btn-buy:disabled{background:#E0E0E0;color:#999;box-shadow:none;cursor:not-allowed}
+.profile-scroll{flex:1;overflow-y:auto;padding:12px 20px 12px}.profile-scroll::-webkit-scrollbar{display:none}
+.profile-hero{background:white;border-radius:20px;padding:24px;text-align:center;margin-bottom:14px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
+.profile-avatar-big{font-size:64px;margin-bottom:8px}.profile-name{font-family:'Fredoka One',cursive;font-size:24px;color:var(--text-dark);margin-bottom:4px}
+.profile-coins{font-size:16px;font-weight:700;color:var(--text-mid);display:flex;align-items:center;justify-content:center;gap:6px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat-card{background:white;border-radius:18px;padding:16px;text-align:center;box-shadow:0 3px 14px rgba(0,0,0,.07)}
+.stat-icon{font-size:28px;margin-bottom:6px}.stat-val{font-family:'Fredoka One',cursive;font-size:26px;color:var(--text-dark)}
+.stat-lbl{font-size:12px;font-weight:700;color:var(--text-light);margin-top:2px}
+.badges-card{background:white;border-radius:20px;padding:18px 20px;box-shadow:0 3px 14px rgba(0,0,0,.07);margin-bottom:14px}
+.badges-title{font-size:15px;font-weight:900;color:var(--text-dark);margin-bottom:14px}
+.badges-row{display:flex;gap:10px;flex-wrap:wrap}
+.badge-chip{text-align:center;opacity:.3}.badge-chip.earned{opacity:1}
+.badge-chip-ico{font-size:34px;background:var(--primary-light);border-radius:12px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px}
+.badge-chip.earned .badge-chip-ico{background:var(--primary)}.badge-chip-lbl{font-size:10px;font-weight:800;color:var(--text-mid)}
+.exit-child-btn{width:100%;background:rgba(255,255,255,.7);border:2.5px solid rgba(0,0,0,.1);border-radius:var(--r-btn);padding:16px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--text-dark);cursor:pointer;margin-bottom:12px;transition:transform .15s}
+.exit-child-btn:active{transform:scale(.97)}
+.coin-pop{position:absolute;pointer-events:none;z-index:999;font-size:32px;animation:coinFly 1.4s ease-out forwards}
+@keyframes coinFly{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-140px) scale(.5);opacity:0}}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="notch"></div>
+<!-- S1: SPLASH -->
+<div class="screen active" id="s-splash">
+  <div class="splash-top">
+    <span class="splash-label">Қош келдіңіз</span>
+    <div class="splash-title">BalaBoss</div>
+    <div class="toggle-wrap">
+      <button class="toggle-btn active" id="btn-parent" onclick="selectRole('parent')">АТА-АНА</button>
+      <button class="toggle-btn" id="btn-child" onclick="selectRole('child')">БАЛА</button>
+    </div>
+    <span class="role-desc" id="role-desc">Ата-ана аккаунты</span>
+  </div>
+  <div class="illustration"><span class="illus-emoji" id="splash-emoji">👩‍👧</span></div>
+  <button class="btn-primary" onclick="splashNext()">ЖАЛҒАСТЫРУ</button>
+</div>
+
+<!-- S2: VERIFY -->
+<div class="screen" id="s-verify">
+  <div class="back-row"><button class="back-arrow" onclick="goTo('s-splash')">←</button></div>
+  <div class="verify-inner">
+    <div style="display:flex;justify-content:center;margin-bottom:18px"><div class="verify-badge">🔒 Ата-ана тексеруі</div></div>
+    <div class="verify-card">
+      <div class="screen-title" style="margin-bottom:4px">Сіз ата-ана екеніңізді растаңыз</div>
+      <div class="screen-sub" style="margin-bottom:20px">Мысалдың дұрыс жауабын таңдаңыз</div>
+      <div class="verify-qbox" id="verify-q">—</div>
+      <div id="opts-wrap"></div>
+      <div class="verify-err" id="verify-err">❌ Қате! Жаңа сұрақ беріледі...</div>
+      <div style="margin-top:16px"><button class="btn-primary" id="verify-ok" onclick="verifyOk()" disabled>РАСТАУ →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3: AUTH -->
+<div class="screen" id="s-auth">
+  <div class="back-row"><button class="back-arrow" onclick="goTo('s-verify')">←</button></div>
+  <h1 class="screen-title">Аккаунт жасау<br>немесе кіру</h1>
+  <p class="screen-sub" style="margin-bottom:24px"></p>
+  <div class="input-group">
+    <input class="input-field" id="email-inp" type="email" placeholder="Электрондық пошта" oninput="clrErr('email-err')" autocomplete="off">
+    <div class="err-txt" id="email-err">Email дұрыс емес</div>
+  </div>
+  <div class="input-group">
+    <div class="pass-wrap">
+      <input class="input-field" id="pass-inp" type="password" placeholder="Құпиясөз" oninput="clrErr('pass-err')" autocomplete="off">
+      <button class="eye-btn" onclick="togglePass()" id="eye-btn">👁️</button>
+    </div>
+    <div class="err-txt" id="pass-err">Кемінде 6 таңба</div>
+  </div>
+  <button class="btn-primary" onclick="emailAuth()">КІРУ</button>
+  <div class="or-row"><div class="or-line"></div><span class="or-text">немесе арқылы:</span><div class="or-line"></div></div>
+  <button class="google-btn" onclick="googleAuth()">
+    <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    Google арқылы кіру
+  </button>
+  <button class="apple-btn" onclick="toast('🍎 Apple — нативті App керек')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+    Apple арқылы кіру
+  </button>
+  <button class="forgot-btn" onclick="toast('📧 Хат жіберілді!')">Құпиясөзді ұмыттыңыз ба?</button>
+</div>
+
+<!-- S4: GENDER -->
+<div class="screen" id="s-gender">
+  <div class="back-row"><button class="back-arrow" onclick="goTo('s-auth')">←</button></div>
+  <div class="progress-row"><div class="prog-dot active" id="pd-1"></div><div class="prog-dot" id="pd-2"></div><div class="prog-dot" id="pd-3"></div><div class="prog-dot" id="pd-4"></div></div>
+  <div class="screen-title">Ұлыңыз бар ма,<br>қызыңыз бар ма?</div>
+  <div class="screen-sub">Бірнеше балаңыз болса, кейін қоса аласыз</div>
+  <div class="gender-cards">
+    <div class="gender-card" id="gc-boy" onclick="selectGender('boy')"><div class="gender-emoji">👦</div><div class="gender-label">Ұл</div></div>
+    <div class="gender-card" id="gc-girl" onclick="selectGender('girl')"><div class="gender-emoji">👧</div><div class="gender-label">Қыз</div></div>
+  </div>
+  <button class="btn-primary" id="gender-next" onclick="genderNext()" disabled>КЕЛЕСІ</button>
+</div>
+
+<!-- S5: NAME -->
+<div class="screen" id="s-name">
+  <div class="back-row"><button class="back-arrow" onclick="goToStep('s-gender',1)">←</button></div>
+  <div class="progress-row"><div class="prog-dot done"></div><div class="prog-dot active"></div><div class="prog-dot"></div><div class="prog-dot"></div></div>
+  <div class="screen-title">Баланың аты<br>қандай?</div>
+  <div class="screen-sub">Оған атымен хабарласамыз</div>
+  <input class="name-big-input" id="child-name-inp" placeholder="Атын жазыңыз" maxlength="20" oninput="nameInput()">
+  <div class="name-err" id="name-err">Аты бос болмауы керек</div>
+  <div class="name-spacer"></div>
+  <button class="btn-primary" id="name-next" onclick="nameNext()" disabled>КЕЛЕСІ</button>
+</div>
+
+<!-- S6: AGE -->
+<div class="screen" id="s-age">
+  <div class="back-row"><button class="back-arrow" onclick="goToStep('s-name',2)">←</button></div>
+  <div class="progress-row"><div class="prog-dot done"></div><div class="prog-dot done"></div><div class="prog-dot active"></div><div class="prog-dot"></div></div>
+  <div class="screen-title">Баланың жасы<br>қанша?</div>
+  <p class="screen-sub"></p>
+  <div class="age-picker">
+    <button class="age-btn" onclick="changeAge(-1)">−</button>
+    <div><div class="age-display" id="age-display">6</div><div class="age-unit">жас</div></div>
+    <button class="age-btn" onclick="changeAge(1)">+</button>
+  </div>
+  <div class="age-spacer"></div>
+  <button class="btn-primary" onclick="ageNext()">КЕЛЕСІ</button>
+</div>
+
+<!-- S7: PARENT ROLE -->
+<div class="screen" id="s-role">
+  <div class="back-row"><button class="back-arrow" onclick="goToStep('s-age',3)">←</button></div>
+  <div class="progress-row"><div class="prog-dot done"></div><div class="prog-dot done"></div><div class="prog-dot done"></div><div class="prog-dot active"></div></div>
+  <div class="screen-title">Бала үшін<br>Сіз кімсіз?</div>
+  <p class="screen-sub"></p>
+  <div class="role-select-wrap">
+    <select class="role-select" id="parent-role-sel">
+      <option value="papa">Папа</option><option value="mama">Мама</option>
+      <option value="ata">Ата</option><option value="apa">Апа</option><option value="other">Басқа</option>
+    </select>
+    <div class="role-select-arrow">∨</div>
+  </div>
+  <div class="role-spacer"></div>
+  <button class="btn-primary" onclick="roleNext()">КЕЛЕСІ</button>
+</div>
+
+<!-- S8: TASKS -->
+<div class="screen" id="s-tasks">
+  <div class="back-row"><button class="back-arrow" onclick="goTo('s-role')">←</button></div>
+  <div class="screen-title" id="tasks-title">Тапсырмаларды таңдаңыз</div>
+  <div class="screen-sub" style="margin-bottom:14px">Орындағаны үшін монета санын белгілеңіз</div>
+  <div class="tasks-list" id="tasks-list"></div>
+  <button class="btn-primary" id="tasks-save" onclick="tasksNext()" disabled>САҚТАУ</button>
+</div>
+
+<!-- S9: GIFT -->
+<div class="screen" id="s-gift">
+  <div class="back-row"><button class="back-arrow" onclick="goTo('s-tasks')">←</button></div>
+  <div class="screen-title" id="gift-title">Сыйлық жасаймыз</div>
+  <div class="screen-sub" style="margin-bottom:16px">Баланыздың армандаған сыйлығы қандай?</div>
+  <input class="gift-input" id="gift-name-inp" placeholder="Мысалы: Балмұздақ, 1 сағат мультик..." oninput="giftInput()">
+  <input class="gift-input" id="gift-price-inp" type="number" placeholder="Монета саны (мысалы: 45)" oninput="giftPriceInput()">
+  <div class="gift-days" id="gift-days">Монета санын енгізіңіз</div>
+  <div class="gift-photo-btn" id="gift-photo-btn" onclick="giftPhotoClick()">
+    <div class="gift-photo-emoji" id="gift-photo-ico">🎁</div>
+    <div class="gift-photo-label" id="gift-photo-lbl">+ Сыйлықтың фотосын қосыңыз</div>
+  </div>
+  <input type="file" id="gift-file-inp" accept="image/*" style="display:none" onchange="giftPhotoChosen(event)">
+  <button class="btn-primary" id="gift-save" onclick="giftSave()" disabled>САҚТАУ</button>
+</div>
+
+<!-- S10: DONE -->
+<div class="screen" id="s-done">
+  <div class="done-check">✓</div>
+  <div class="done-title" id="done-title">Аккаунт сәтті жасалды!</div>
+  <div class="done-sub">Баланың телефонына қосымшаны жүктеп, осы кодты енгізіңіз</div>
+  <div class="code-box">
+    <div class="code-label">БАЛАНЫҢ КОДЫ</div>
+    <div class="code-value"><span id="child-code">—</span><span class="code-copy" onclick="copyCode()">📋</span></div>
+  </div>
+  <div class="code-hint">BalaBoss қосымшасын жүктеп, баланың телефонына осы кодты енгізіңіз</div>
+  <button class="share-btn" onclick="toast('📤 Бөлісу — нативті App-та!')">📤 Бөлісу</button>
+  <button class="btn-primary" onclick="continueFromDone()">ЖАЛҒАСТЫРУ →</button>
+</div>
+
+<!-- S11: PARENT DASHBOARD -->
+<div class="screen" id="s-parent-dash">
+  <div class="pdash-head">
+    <div class="pdash-head-top">
+      <div class="pdash-tabs">
+        <button class="pdash-tab active" onclick="openSwitchDialog()"><span id="pdash-child-name">Бала</span></button>
+        <button class="pdash-tab" onclick="toast('➕ Жаңа бала — кейін!')">+</button>
+      </div>
+      <div class="pdash-notif" onclick="goTo('s-review');renderReview()">🔔
+        <div class="pdash-notif-badge" id="notif-badge">0</div>
+      </div>
+    </div>
+    <div class="pdash-title">Ата-ана панелі</div>
+    <div class="pdash-sub">Баланың тапсырмаларын басқарыңыз</div>
+  </div>
+  <div class="pdash-menu">
+    <div class="pmenu-item" onclick="goTo('s-review');renderReview()">
+      <div class="pmenu-icon" style="background:#EDE7F6">📋</div>
+      <div class="pmenu-info"><div class="pmenu-name">ТАПСЫРМАЛАРДЫ ТЕКСЕРУ</div><div class="pmenu-desc">Баланың орындаған тапсырмалары</div></div>
+      <div class="pmenu-badge" id="review-badge" style="display:none">0</div>
+      <div class="pmenu-arrow">›</div>
+    </div>
+    <div class="pmenu-item" onclick="goTo('s-tasks');renderTasks()">
+      <div class="pmenu-icon" style="background:#E8F5E9">⚙️</div>
+      <div class="pmenu-info"><div class="pmenu-name">ТАПСЫРМАЛАРДЫ БАПТАУ</div><div class="pmenu-desc">Тапсырмалар тізімін өзгерту</div></div>
+      <div class="pmenu-arrow">›</div>
+    </div>
+    <div class="pmenu-item" onclick="goTo('s-gift')">
+      <div class="pmenu-icon" style="background:#FFF3E0">🎁</div>
+      <div class="pmenu-info"><div class="pmenu-name">СЫЙЛЫҚТЫ БАПТАУ</div><div class="pmenu-desc">Жаңа сыйлық жасау немесе өзгерту</div></div>
+      <div class="pmenu-arrow">›</div>
+    </div>
+    <div class="pmenu-item" onclick="openGiftChild()">
+      <div class="pmenu-icon" style="background:#FFEBEE">🏆</div>
+      <div class="pmenu-info"><div class="pmenu-name">СЫЙЛЫҚ БЕРУ</div><div class="pmenu-desc">Баланың монетасын жұмса</div></div>
+      <div class="pmenu-arrow">›</div>
+    </div>
+    <div class="pmenu-item" onclick="toast('⚙️ Баптаулар — кейін')">
+      <div class="pmenu-icon" style="background:#E3F2FD">🔧</div>
+      <div class="pmenu-info"><div class="pmenu-name">БАПТАУЛАР</div><div class="pmenu-desc">Хабарламалар, тіл, аккаунт</div></div>
+      <div class="pmenu-arrow">›</div>
+    </div>
+    <div class="pmenu-item child-coins-row" onclick="openSwitchDialog()">
+      <div class="child-coins-avatar" id="pdash-avatar">🧒</div>
+      <div class="child-coins-info">
+        <div class="child-coins-name" id="pdash-child-fullname">Баланың аккаунты</div>
+        <div class="child-coins-val">Монеталар: <span id="pdash-coins">0</span> 🪙</div>
+      </div>
+      <div style="font-size:14px;font-weight:800;color:var(--text-dark)">КІРУ →</div>
+    </div>
+  </div>
+</div>
+
+<!-- S12: REVIEW -->
+<div class="screen" id="s-review">
+  <div class="review-head">
+    <div class="back-row" style="margin-bottom:8px;padding-top:0">
+      <button class="back-arrow" style="background:rgba(255,255,255,.25)" onclick="goTo('s-parent-dash')">←</button>
+      <div class="review-head-title" style="margin-left:14px">Тапсырмаларды тексеру</div>
+    </div>
+  </div>
+  <div class="review-scroll" id="review-list"></div>
+</div>
+
+<!-- SWITCH DIALOG -->
+<div class="dialog-overlay" id="switch-dialog">
+  <div class="dialog-box">
+    <div style="font-size:48px;text-align:center;margin-bottom:12px">🧒</div>
+    <div class="dialog-title">Балалық аккаунтқа өтесіз</div>
+    <div class="dialog-sub">Ата-ана аккаунтынан шығасыз. Қайта кіру үшін тексеру сұрағын жауаптауыңыз керек.</div>
+    <div class="dialog-btns">
+      <button class="dialog-btn-yes" onclick="closeSwitchDialog()">ЖОҚ</button>
+      <button class="dialog-btn-no" onclick="switchToChild()">ИӘ</button>
+    </div>
+  </div>
+</div>
+
+<!-- S13: CHILD DASHBOARD -->
+<div class="screen" id="s-child-dash">
+  <div class="child-topbar">
+    <div class="child-tb-avatar" id="child-tb-av">🧒</div>
+    <div class="child-tb-name" id="child-tb-name">Бала</div>
+    <div class="xp-wrap"><div class="xp-bg"><div class="xp-fill" id="xp-fill" style="width:30%"></div></div></div>
+    <span class="xp-star">⭐</span>
+    <div class="coin-chip">🪙 <span id="child-coin-display">0</span></div>
+  </div>
+  <div style="padding:10px 20px 0;flex-shrink:0">
+    <button class="exit-child-btn" onclick="exitChildAccount()">← Ата-ана аккаунтына оралу</button>
+  </div>
+  <!-- Tasks page -->
+  <div class="child-page active" id="cp-tasks">
+    <div class="ctask-scroll" id="ctask-list"></div>
+  </div>
+  <!-- Shop page -->
+  <div class="child-page" id="cp-shop">
+    <div class="shop-tabs-wrap">
+      <div class="shop-tab active" id="stab-parents" onclick="switchShopTab('parents',this)">Ата-ана сыйлықтары</div>
+      <div class="shop-tab" id="stab-store" onclick="switchShopTab('store',this)">Магазин</div>
+    </div>
+    <div class="shop-scroll" id="shop-list"></div>
+  </div>
+  <!-- Profile page -->
+  <div class="child-page" id="cp-profile">
+    <div class="profile-scroll">
+      <div class="profile-hero">
+        <div class="profile-avatar-big" id="prof-avatar">🧒</div>
+        <div class="profile-name" id="prof-name">Бала</div>
+        <div class="profile-coins">🪙 <span id="prof-coins">0</span> монета</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" id="stat-done">0</div><div class="stat-lbl">Орындалды</div></div>
+        <div class="stat-card"><div class="stat-icon">🪙</div><div class="stat-val" id="stat-earned">0</div><div class="stat-lbl">Тапқан монета</div></div>
+        <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val" id="stat-streak">0</div><div class="stat-lbl">Күн қатарынан</div></div>
+        <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-val" id="stat-level">1</div><div class="stat-lbl">Деңгей</div></div>
+      </div>
+      <div class="badges-card">
+        <div class="badges-title">🏅 Жетондар</div>
+        <div class="badges-row" id="badges-row"></div>
+      </div>
+    </div>
+  </div>
+  <div class="child-bnav">
+    <div class="bnav-item" id="bn-shop" onclick="switchChildPage('shop')"><div class="bnav-emoji">🛒</div><div class="bnav-label">Дүкен</div></div>
+    <div class="bnav-item active" id="bn-tasks" onclick="switchChildPage('tasks')"><div class="bnav-emoji">📋</div><div class="bnav-label">Тапсырма</div></div>
+    <div class="bnav-item" id="bn-profile" onclick="switchChildPage('profile')"><div class="bnav-emoji">👤</div><div class="bnav-label">Профиль</div></div>
+  </div>
+</div>
+
+<!-- S14: CHILD TASK DETAIL -->
+<div class="screen" id="s-ctask-detail">
+  <div class="ctd-head">
+    <button class="back-arrow" onclick="goTo('s-child-dash')">←</button>
+    <div class="ctd-title" id="ctd-title">Тапсырма</div>
+  </div>
+  <div class="ctd-body">
+    <div class="ctd-emoji-box" id="ctd-emoji">📚</div>
+    <div class="ctd-desc" id="ctd-desc">Тапсырманы орында</div>
+    <div class="reward-banner">
+      <div class="reward-banner-text">Сыйақы:</div>
+      <div style="font-size:22px">🪙</div>
+      <div class="reward-banner-text" id="ctd-reward">2</div>
+      <div class="reward-banner-text">монета</div>
+    </div>
+    <input type="file" id="ctask-cam-input" accept="image/*" capture="environment" onchange="handleTaskPhoto(event)">
+    <div class="photo-zone" id="photo-zone" onclick="openCamera()">
+      <div class="photo-zone-icon" id="pz-icon">📷</div>
+      <div class="photo-zone-label" id="pz-label">Фото түсіру үшін бас</div>
+      <div class="photo-done-badge">✅ Дайын</div>
+      <img id="pz-img" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:18px">
+    </div>
+  </div>
+  <div style="padding:0 20px 28px;flex-shrink:0">
+    <button class="btn-primary" id="submit-task-btn" onclick="submitTask()" style="background:linear-gradient(135deg,#66BB6A,#43A047);box-shadow:0 6px 20px rgba(67,160,71,.3)">📤 Ата-анаға жіберу</button>
+  </div>
+</div>
+
+<!-- GIFT DIALOG -->
+<div class="dialog-overlay" id="gift-child-dialog">
+  <div class="dialog-box">
+    <div style="font-size:48px;text-align:center;margin-bottom:12px">🎁</div>
+    <div class="dialog-title">Сыйлық беру</div>
+    <div class="dialog-sub" id="gift-child-sub">Баланың монетасын алып, сыйлық беріңіз</div>
+    <div class="dialog-btns">
+      <button class="dialog-btn-yes" onclick="closeGiftChild()">БОЛДЫРМАУ</button>
+      <button class="dialog-btn-no" onclick="confirmGiftChild()">БЕРУ 🎁</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"></div>
+</div>
+<script>
+const st={role:'parent',gender:null,childName:'',childAge:6,selectedTasks:{},giftName:'',giftPrice:0};
+const TASKS=[{id:1,name:'Ойыншықтарды жина',emoji:'🧸',dc:2},{id:2,name:'Төсекті жинастыр',emoji:'🛏️',dc:2},{id:3,name:'Тіс тазала',emoji:'🦷',dc:1},{id:4,name:'Дастарқан жаса',emoji:'🍽️',dc:2},{id:5,name:'Ыдыс жу',emoji:'🫧',dc:3},{id:6,name:'Қоқысты шығар',emoji:'🗑️',dc:2},{id:7,name:'Бөлмені жина',emoji:'🧹',dc:3},{id:8,name:'Үй тапсырмасын орында',emoji:'📚',dc:4},{id:9,name:'Үй жануарын тамақтандыр',emoji:'🐾',dc:2},{id:10,name:'Өзің киін',emoji:'👕',dc:1}];
+const cs={coins:0,xp:0,level:1,doneTasks:0,totalEarned:0,streak:3,photoTaken:false,photoData:null,currentTaskId:null,shopTab:'parents',pendingReviews:[],childTasks:[]};
+const PGIFTS=[{id:1,name:'Балмұздақ',emoji:'🍦',desc:'Дәмді балмұздақ!',price:10},{id:2,name:'Кино',emoji:'🎬',desc:'Отбасымен бірге кино!',price:30},{id:3,name:'Велосипед серуені',emoji:'🚲',desc:'Паркте серуен!',price:40},{id:4,name:'Шоколад торт',emoji:'🎂',desc:'Ата-ана пісіреді!',price:50}];
+const SITEMS=[{id:5,name:'Кәмпит қаптамасы',emoji:'🍬',desc:'Тәтті кәмпит!',price:8},{id:6,name:'Шоколад жұмыртқа',emoji:'🥚',desc:'Ішінде ойыншық!',price:10},{id:7,name:'Бояу қалам',emoji:'🎨',desc:'Сурет салу үшін!',price:20},{id:8,name:'Кітап',emoji:'📚',desc:'Қызықты кітап!',price:15}];
+const BADGES=[{emoji:'⭐',name:'Жұлдызша',cond:()=>cs.doneTasks>=1},{emoji:'🔥',name:'Жалын',cond:()=>cs.streak>=3},{emoji:'💎',name:'Алмаз',cond:()=>cs.doneTasks>=5},{emoji:'🏆',name:'Чемпион',cond:()=>cs.totalEarned>=20},{emoji:'🚀',name:'Ракета',cond:()=>cs.doneTasks>=10}];
+let showPass=false,verifyTarget=null;
+
+// ── UTILS ──
+function toast(msg,dur=2500){const e=document.getElementById('toast-el');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),dur);}
+function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goToStep(id,step){goTo(id);for(let i=1;i<=4;i++){const e=document.getElementById('pd-'+i);if(e)e.className='prog-dot'+(i<step?' done':i===step?' active':'');}}
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function genCode(n){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s=(n||'BB').substring(0,2).toUpperCase();for(let i=0;i<8;i++)s+=c[rnd(0,c.length-1)];return s;}
+function spawnCoins(){for(let i=0;i<5;i++){setTimeout(()=>{const c=document.createElement('div');c.className='coin-pop';c.textContent='🪙';c.style.left=(20+Math.random()*60)+'%';c.style.bottom='80px';document.querySelector('.phone').appendChild(c);setTimeout(()=>c.remove(),1400);},i*120);}}
+
+// ── PHASE 1: SPLASH ──
+function selectRole(r){st.role=r;document.getElementById('btn-parent').classList.toggle('active',r==='parent');document.getElementById('btn-child').classList.toggle('active',r==='child');document.getElementById('role-desc').textContent=r==='parent'?'Ата-ана аккаунты':'Бала аккаунты';document.getElementById('splash-emoji').textContent=r==='parent'?'👩‍👧':'🧒';}
+function splashNext(){if(st.role==='parent'){buildVerify();goTo('s-verify');}else toast('🧒 Бала аккаунты — кейін!');}
+
+// ── PHASE 1: VERIFY ──
+function buildVerify(){const types=[()=>{const a=rnd(5,15),b=rnd(2,10);return{q:`${a+b} − ${b} = ?`,ans:a};},()=>{const a=rnd(2,9),b=rnd(2,9);return{q:`${a} × ${b} = ?`,ans:a*b};},()=>{const a=rnd(3,7),b=rnd(2,5);return{q:`${a*b} ÷ ${b} = ?`,ans:a};},()=>{const a=rnd(10,25),b=rnd(1,9);return{q:`${a} + ${b} = ?`,ans:a+b};}];const{q,ans}=types[rnd(0,3)]();st.verifyCorr=ans;st.verifyAns=null;document.getElementById('verify-q').textContent=q;document.getElementById('verify-err').classList.remove('show');document.getElementById('verify-ok').disabled=true;const wr=new Set();while(wr.size<3){const w=ans+rnd(-5,5);if(w!==ans&&w>0)wr.add(w);}const opts=[...wr,ans].sort(()=>Math.random()-.5);document.getElementById('opts-wrap').innerHTML=opts.map(o=>`<button class="opt-btn" onclick="selOpt(this,${o})">${o}</button>`).join('');}
+function selOpt(btn,v){document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');st.verifyAns=v;document.getElementById('verify-ok').disabled=false;}
+function verifyOk(){if(st.verifyAns===st.verifyCorr){if(verifyTarget==='parent-dash'){verifyTarget=null;goToParentDash();}else goTo('s-auth');}else{document.querySelectorAll('.opt-btn').forEach(b=>{if(b.classList.contains('selected'))b.classList.add('wrong');});document.getElementById('verify-err').classList.add('show');setTimeout(buildVerify,1300);}}
+
+// ── PHASE 1: AUTH ──
+function togglePass(){showPass=!showPass;document.getElementById('pass-inp').type=showPass?'text':'password';document.getElementById('eye-btn').textContent=showPass?'🙈':'👁️';}
+function clrErr(id){document.getElementById(id).classList.remove('show');(id==='email-err'?document.getElementById('email-inp'):document.getElementById('pass-inp')).classList.remove('error');}
+function emailAuth(){const e=document.getElementById('email-inp').value.trim(),p=document.getElementById('pass-inp').value;let ok=true;if(!e.includes('@')||!e.includes('.')){document.getElementById('email-err').classList.add('show');document.getElementById('email-inp').classList.add('error');ok=false;}if(p.length<6){document.getElementById('pass-err').classList.add('show');document.getElementById('pass-inp').classList.add('error');ok=false;}if(ok){goToStep('s-gender',1);}}
+function googleAuth(){toast('⚙️ Demo режим',1500);setTimeout(()=>goToStep('s-gender',1),1200);}
+
+// ── PHASE 2: GENDER ──
+function selectGender(g){st.gender=g;document.getElementById('gc-boy').classList.toggle('selected',g==='boy');document.getElementById('gc-girl').classList.toggle('selected',g==='girl');document.getElementById('gender-next').disabled=false;}
+function genderNext(){goToStep('s-name',2);}
+
+// ── PHASE 2: NAME ──
+function nameInput(){const v=document.getElementById('child-name-inp').value.trim();st.childName=v;document.getElementById('name-next').disabled=v.length===0;document.getElementById('name-err').classList.remove('show');document.getElementById('child-name-inp').classList.remove('error');}
+function nameNext(){if(!st.childName){document.getElementById('name-err').classList.add('show');document.getElementById('child-name-inp').classList.add('error');return;}document.getElementById('tasks-title').textContent=`${st.childName} үшін тапсырмалар`;document.getElementById('gift-title').textContent=`${st.childName} үшін сыйлық`;goToStep('s-age',3);}
+
+// ── PHASE 2: AGE ──
+function changeAge(d){st.childAge=Math.min(18,Math.max(1,st.childAge+d));document.getElementById('age-display').textContent=st.childAge;}
+function ageNext(){goToStep('s-role',4);}
+
+// ── PHASE 2: ROLE ──
+function roleNext(){st.parentRole=document.getElementById('parent-role-sel').value;renderTasks();goTo('s-tasks');}
+
+// ── PHASE 2: TASKS ──
+function renderTasks(){document.getElementById('tasks-list').innerHTML=TASKS.map(t=>`<div class="task-row" id="tr-${t.id}" onclick="toggleTask(${t.id})"><div class="task-check" id="tc-${t.id}"><span id="tck-${t.id}" style="display:none;font-size:13px;font-weight:900">✓</span></div><div class="task-row-left"><div class="task-row-name">${t.name}</div><div class="task-reward-row" id="trr-${t.id}"><span style="font-size:12px;font-weight:700;color:var(--text-mid);margin-right:4px">Сыйақы:</span>${[1,2,3,4,5].map(c=>`<div class="reward-coin" id="rc-${t.id}-${c}" onclick="setCoins(event,${t.id},${c})">${c}</div>`).join('')}</div></div><div class="task-emoji">${t.emoji}</div></div>`).join('');}
+function toggleTask(id){const row=document.getElementById('tr-'+id);const sel=row.classList.contains('selected');if(sel){row.classList.remove('selected');document.getElementById('tck-'+id).style.display='none';delete st.selectedTasks[id];}else{row.classList.add('selected');document.getElementById('tck-'+id).style.display='block';const t=TASKS.find(x=>x.id===id);st.selectedTasks[id]=t.dc;hiCoins(id,t.dc);}document.getElementById('tasks-save').disabled=Object.keys(st.selectedTasks).length===0;}
+function setCoins(e,id,c){e.stopPropagation();if(!st.selectedTasks[id])return;st.selectedTasks[id]=c;hiCoins(id,c);}
+function hiCoins(id,c){for(let i=1;i<=5;i++)document.getElementById(`rc-${id}-${i}`)?.classList.toggle('active',i<=c);}
+function tasksNext(){if(Object.keys(st.selectedTasks).length===0){toast('⚠️ Кемінде 1 тапсырма таңдаңыз');return;}goTo('s-gift');}
+
+// ── PHASE 2: GIFT ──
+function giftInput(){st.giftName=document.getElementById('gift-name-inp').value.trim();checkGift();}
+function giftPriceInput(){st.giftPrice=parseInt(document.getElementById('gift-price-inp').value)||0;const avg=Object.values(st.selectedTasks).reduce((a,b)=>a+b,0)||3;if(st.giftPrice>0){const days=Math.ceil(st.giftPrice/avg);document.getElementById('gift-days').textContent=`Балаңыз шамамен ${days} күн жұмыс жасаса жетеді 🎯`;}else document.getElementById('gift-days').textContent='Монета санын енгізіңіз';checkGift();}
+function checkGift(){document.getElementById('gift-save').disabled=!(st.giftName&&st.giftPrice>0);}
+function giftPhotoClick(){document.getElementById('gift-file-inp').click();}
+function giftPhotoChosen(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const btn=document.getElementById('gift-photo-btn');btn.classList.add('has-photo');btn.style.cssText+=`;background-image:url(${ev.target.result});background-size:cover;background-position:center;min-height:160px`;document.getElementById('gift-photo-ico').style.display='none';document.getElementById('gift-photo-lbl').textContent='✅ Фото қосылды';};r.readAsDataURL(f);}
+
+// ── PHASE 2: DONE ──
+function giftSave(){const code=genCode(st.childName);document.getElementById('child-code').textContent=code;document.getElementById('done-title').textContent=`${st.childName}-ның аккаунты жасалды!`;cs.childTasks=Object.entries(st.selectedTasks).map(([id,coins])=>{const t=TASKS.find(x=>x.id==id);return{id:parseInt(id),name:t.name,emoji:t.emoji,coins,status:'todo'};});goTo('s-done');}
+function copyCode(){const c=document.getElementById('child-code').textContent;navigator.clipboard?.writeText(c).then(()=>toast('📋 Код көшірілді!')).catch(()=>toast('Код: '+c));}
+function continueFromDone(){goToParentDash();}
+
+// ── PHASE 3: PARENT DASH ──
+function goToParentDash(){document.getElementById('pdash-child-name').textContent=st.childName||'Бала';document.getElementById('pdash-child-fullname').textContent=`${st.childName||'Баланың'} аккаунты`;document.getElementById('pdash-avatar').textContent=st.gender==='girl'?'👧':'🧒';document.getElementById('pdash-coins').textContent=cs.coins;updateReviewBadge();goTo('s-parent-dash');}
+function updateReviewBadge(){const n=cs.pendingReviews.length;document.getElementById('review-badge').textContent=n;document.getElementById('notif-badge').textContent=n;document.getElementById('review-badge').style.display=n>0?'flex':'none';document.getElementById('notif-badge').style.display=n>0?'flex':'none';}
+
+// ── PHASE 3: REVIEW ──
+function renderReview(){const list=document.getElementById('review-list');if(cs.pendingReviews.length===0){list.innerHTML=`<div class="empty-review"><div class="empty-review-emoji">✅</div><div class="empty-review-title">Тексеретін тапсырма жоқ</div><div class="empty-review-sub">Балаң тапсырма жібергенде осы жерде пайда болады</div></div>`;return;}list.innerHTML=cs.pendingReviews.map(r=>`<div class="review-card"><div class="review-task-name">${r.emoji} ${r.name}</div><div class="review-task-sub">${st.childName} орындады — тексер</div><div class="review-photo">${r.photo?`<img src="${r.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`:r.emoji}</div><div class="review-btns"><button class="btn-approve" onclick="approveTask(${r.id})">✅ ИӘ! ТАМАША!</button><button class="btn-reject" onclick="rejectTask(${r.id})">❌ ЖОҚ! ҚАЙТАДАН!</button></div></div>`).join('');}
+function approveTask(id){const t=cs.childTasks.find(x=>x.id===id);if(!t)return;t.status='done';cs.coins+=t.coins;cs.totalEarned+=t.coins;cs.doneTasks++;cs.xp+=t.coins*10;cs.level=Math.floor(cs.xp/100)+1;cs.pendingReviews=cs.pendingReviews.filter(r=>r.id!==id);document.getElementById('pdash-coins').textContent=cs.coins;updateReviewBadge();renderReview();spawnCoins();toast(`🪙 +${t.coins} монета берілді!`);}
+function rejectTask(id){const t=cs.childTasks.find(x=>x.id===id);if(t)t.status='redo';cs.pendingReviews=cs.pendingReviews.filter(r=>r.id!==id);updateReviewBadge();renderReview();toast('🔄 Тапсырма қайтарылды!');}
+
+// ── PHASE 3: SWITCH ──
+function openSwitchDialog(){document.getElementById('switch-dialog').classList.add('open');}
+function closeSwitchDialog(){document.getElementById('switch-dialog').classList.remove('open');}
+function switchToChild(){closeSwitchDialog();const av=st.gender==='girl'?'👧':'🧒';['child-tb-av','prof-avatar'].forEach(id=>document.getElementById(id).textContent=av);document.getElementById('child-tb-name').textContent=st.childName||'Бала';document.getElementById('prof-name').textContent=st.childName||'Бала';updateChildUI();renderChildTasks();renderShop();switchChildPage('tasks');goTo('s-child-dash');}
+function exitChildAccount(){verifyTarget='parent-dash';buildVerify();goTo('s-verify');}
+
+// ── PHASE 3: CHILD UI ──
+function updateChildUI(){document.getElementById('child-coin-display').textContent=cs.coins;document.getElementById('prof-coins').textContent=cs.coins;document.getElementById('xp-fill').style.width=(cs.xp%100)+'%';document.getElementById('stat-done').textContent=cs.doneTasks;document.getElementById('stat-earned').textContent=cs.totalEarned;document.getElementById('stat-streak').textContent=cs.streak;document.getElementById('stat-level').textContent=cs.level;renderBadges();}
+function renderBadges(){document.getElementById('badges-row').innerHTML=BADGES.map(b=>`<div class="badge-chip ${b.cond()?'earned':''}"><div class="badge-chip-ico">${b.emoji}</div><div class="badge-chip-lbl">${b.name}</div></div>`).join('');}
+function switchChildPage(p){document.querySelectorAll('.child-page').forEach(x=>x.classList.remove('active'));document.getElementById('cp-'+p).classList.add('active');document.querySelectorAll('.bnav-item').forEach(x=>x.classList.remove('active'));document.getElementById('bn-'+p).classList.add('active');if(p==='profile')updateChildUI();if(p==='shop')renderShop();}
+
+// ── PHASE 3: CHILD TASKS ──
+function renderChildTasks(){const list=document.getElementById('ctask-list');if(cs.childTasks.length===0){list.innerHTML=`<div style="text-align:center;padding:60px 20px"><div style="font-size:56px;margin-bottom:14px">🎉</div><div style="font-size:18px;font-weight:900;color:var(--text-dark)">Тапсырма жоқ!</div><div style="font-size:14px;font-weight:600;color:var(--text-light);margin-top:6px">Ата-анаң жаңа тапсырма қосқанда пайда болады</div></div>`;return;}const SL={todo:'Орындау',done:'Готово',pending:'Тексерілуде',redo:'Қайта орында'};const SC={todo:'status-todo',done:'status-done',pending:'status-pending',redo:'status-redo'};list.innerHTML=cs.childTasks.map(t=>`<div class="ctask-item ${t.status}" onclick="openChildTask(${t.id})"><div class="ctask-icon">${t.emoji}</div><div class="ctask-info"><div class="ctask-name">${t.name}</div><div class="ctask-reward">🪙 ${t.coins} монета</div></div><div class="ctask-status ${SC[t.status]}">${SL[t.status]}</div><div class="ctask-arrow">›</div></div>`).join('');}
+function openChildTask(id){const t=cs.childTasks.find(x=>x.id===id);if(!t)return;cs.currentTaskId=id;cs.photoTaken=false;cs.photoData=null;document.getElementById('ctd-title').textContent=t.name;document.getElementById('ctd-emoji').textContent=t.emoji;document.getElementById('ctd-desc').textContent=`${t.name} — тапсырманы орындап, фото жібер!`;document.getElementById('ctd-reward').textContent=t.coins;const pz=document.getElementById('photo-zone');pz.classList.remove('taken');pz.style.background='#1E1E1E';document.getElementById('pz-icon').style.display='block';document.getElementById('pz-label').style.display='block';const img=document.getElementById('pz-img');img.style.display='none';img.src='';document.getElementById('ctask-cam-input').value='';const btn=document.getElementById('submit-task-btn');if(t.status==='done'){btn.textContent='✅ Орындалды';btn.disabled=true;btn.style.background='#E0E0E0';btn.style.boxShadow='none';btn.style.color='#999';}else if(t.status==='pending'){btn.textContent='⏳ Тексерілуде...';btn.disabled=true;btn.style.background='linear-gradient(135deg,#7C6CF8,#A78BFA)';btn.style.boxShadow='0 6px 20px rgba(124,77,255,.3)';btn.style.color='white';}else{btn.textContent='📤 Ата-анаға жіберу';btn.disabled=false;btn.style.background='linear-gradient(135deg,#66BB6A,#43A047)';btn.style.boxShadow='0 6px 20px rgba(67,160,71,.3)';btn.style.color='white';}goTo('s-ctask-detail');}
+function openCamera(){document.getElementById('ctask-cam-input').click();}
+function handleTaskPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{cs.photoTaken=true;cs.photoData=ev.target.result;const pz=document.getElementById('photo-zone');pz.classList.add('taken');pz.style.background='transparent';document.getElementById('pz-icon').style.display='none';document.getElementById('pz-label').style.display='none';const img=document.getElementById('pz-img');img.src=ev.target.result;img.style.display='block';toast('📸 Фото түсірілді!');};r.readAsDataURL(f);}
+function submitTask(){if(!cs.photoTaken){toast('📸 Алдымен фото түсір!');return;}const t=cs.childTasks.find(x=>x.id===cs.currentTaskId);if(!t)return;t.status='pending';cs.pendingReviews.push({id:t.id,name:t.name,emoji:t.emoji,coins:t.coins,photo:cs.photoData});updateReviewBadge();renderChildTasks();toast('📤 Жіберілді! Ата-анаң тексереді.');setTimeout(()=>goTo('s-child-dash'),1200);}
+
+// ── PHASE 3: SHOP ──
+function renderShop(){const items=cs.shopTab==='parents'?PGIFTS:SITEMS;document.getElementById('shop-list').innerHTML=items.map(item=>`<div class="shop-item-card"><div class="shop-item-img">${item.emoji}</div><div class="shop-item-name">${item.name}</div><div class="shop-item-desc">${item.desc}</div><div class="shop-item-footer"><div class="shop-price">🪙 ${item.price}</div><button class="btn-buy" onclick="buyItem(${item.id})" ${cs.coins<item.price?'disabled':''}>${cs.coins>=item.price?'САТЫП АЛ 🎁':'Жетпейді'}</button></div></div>`).join('');}
+function switchShopTab(tab,el){cs.shopTab=tab;document.querySelectorAll('.shop-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderShop();}
+function buyItem(id){const all=[...PGIFTS,...SITEMS];const item=all.find(i=>i.id===id);if(!item||cs.coins<item.price)return;cs.coins-=item.price;updateChildUI();renderShop();spawnCoins();toast(`🎁 ${item.name} сатып алынды!`);}
+
+// ── PHASE 3: GIFT TO CHILD ──
+function openGiftChild(){document.getElementById('gift-child-sub').textContent=`${st.childName||'Бала'} — ${cs.coins} монетасы бар. Сыйлық беру үшін монетасын 0-ге қайтарамыз.`;document.getElementById('gift-child-dialog').classList.add('open');}
+function closeGiftChild(){document.getElementById('gift-child-dialog').classList.remove('open');}
+function confirmGiftChild(){closeGiftChild();cs.coins=0;updateChildUI();document.getElementById('pdash-coins').textContent=0;spawnCoins();toast('🎉 Сыйлық берілді!');}
+</script>
+</body>
+</html>
